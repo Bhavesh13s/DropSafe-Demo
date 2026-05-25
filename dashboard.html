@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+
+<html lang="en" crxlauncher=""><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DropSafe — Nurse Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./DropSafe — Nurse Dashboard_files/css2" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════ RESET & ROOT */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4f8;
+  --surface:#ffffff;
+  --surface2:#f8fafc;
+  --border:#e2e8f0;
+  --border2:#f1f5f9;
+
+  --navy:#060e1f;--blue:#1a68f0;--blue-lt:#eff4ff;--blue-mid:#dbeafe;
+  --cyan:#0891b2;
+
+  --green:#059669;--green-lt:#ecfdf5;--green-mid:#d1fae5;--green-dark:#047857;
+  --amber:#d97706;--amber-lt:#fffbeb;--amber-mid:#fde68a;--amber-dark:#b45309;
+  --red:#dc2626;--red-lt:#fef2f2;--red-mid:#fecaca;--red-dark:#b91c1c;
+  --purple:#7c3aed;--purple-lt:#f5f3ff;
+
+  --text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--text-xmuted:#cbd5e1;
+
+  --ff-d:'Syne',sans-serif;
+  --ff-b:'DM Sans',sans-serif;
+
+  --sh-xs:0 1px 2px rgba(0,0,0,.05);
+  --sh-sm:0 1px 4px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --sh-md:0 4px 16px rgba(0,0,0,.08);
+  --sh-lg:0 12px 40px rgba(0,0,0,.12);
+  --sh-xl:0 24px 64px rgba(0,0,0,.16);
+
+  --sidebar-w:240px;
+  --header-h:60px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--ff-b);background:var(--bg);color:var(--text-primary);display:flex;font-size:14px}
+
+/* ═══════════════════════════════════════ SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--navy);
+  display:flex;flex-direction:column;
+  height:100vh;position:fixed;left:0;top:0;z-index:100;
+}
+.sb-logo{
+  display:flex;align-items:center;gap:10px;
+  padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.07);
+}
+.sb-logo-icon{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue),#06b6d4);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(26,104,240,.4);
+}
+.sb-logo-text{font-family:var(--ff-d);font-weight:800;font-size:17px;color:#fff;letter-spacing:-.4px}
+.sb-logo-text span{color:#60a5fa}
+
+.sb-section{padding:20px 12px 8px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.25);font-family:var(--ff-d)}
+
+.sb-nav{flex:1;padding:0 10px;overflow-y:auto}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:9px;margin-bottom:2px;
+  font-size:13.5px;font-weight:500;color:rgba(255,255,255,.55);
+  cursor:pointer;transition:all .18s ease;border:none;background:none;width:100%;text-align:left;
+}
+.sb-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+.sb-item.active{background:rgba(26,104,240,.25);color:#fff;font-weight:600}
+.sb-item.active .sb-icon{color:#60a5fa}
+.sb-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:800;font-family:var(--ff-d);padding:2px 7px;border-radius:100px;min-width:20px;text-align:center}
+.sb-badge-amber{background:var(--amber)}
+
+.sb-footer{padding:14px 10px;border-top:1px solid rgba(255,255,255,.07)}
+.sb-nurse{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer}
+.sb-nurse:hover{background:rgba(255,255,255,.05)}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.sb-nurse-name{font-size:13px;font-weight:600;color:#fff;line-height:1.2}
+.sb-nurse-role{font-size:11px;color:rgba(255,255,255,.4)}
+
+/* ═══════════════════════════════════════ MAIN LAYOUT */
+.main{
+  margin-left:var(--sidebar-w);
+  flex:1;display:flex;flex-direction:column;
+  height:100vh;overflow:hidden;
+}
+
+/* ═══════════════════════════════════════ HEADER */
+.header{
+  height:var(--header-h);flex-shrink:0;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;gap:16px;
+  box-shadow:var(--sh-xs);position:relative;z-index:10;
+}
+.header-left{display:flex;align-items:center;gap:16px}
+.header-ward{font-family:var(--ff-d);font-size:15px;font-weight:700;color:var(--text-primary)}
+.header-ward span{color:var(--text-muted);font-weight:500;font-size:13px;margin-left:8px}
+.live-pill{
+  display:flex;align-items:center;gap:6px;
+  background:var(--green-lt);border:1px solid var(--green-mid);
+  padding:4px 10px;border-radius:100px;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);position:relative}
+.live-dot::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid rgba(5,150,105,.35);animation:pulse 2s ease-out infinite}
+.live-text{font-family:var(--ff-d);font-size:11px;font-weight:700;color:var(--green);letter-spacing:.5px}
+
+.header-right{display:flex;align-items:center;gap:10px}
+.header-time{font-family:var(--ff-d);font-size:13px;font-weight:600;color:var(--text-secondary);background:var(--surface2);padding:6px 12px;border-radius:8px;border:1px solid var(--border)}
+.icon-btn{
+  width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--text-secondary);font-size:15px;transition:all .18s;position:relative;
+}
+.icon-btn:hover{background:var(--blue-lt);color:var(--blue);border-color:rgba(26,104,240,.2)}
+.notif-badge{
+  position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:9px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;border:2px solid var(--surface);
+}
+.filter-bar{display:flex;align-items:center;gap:6px}
+.filter-btn{
+  padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;font-family:var(--ff-d);
+  border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;
+  transition:all .18s;
+}
+.filter-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+.filter-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.filter-btn.f-critical.active{background:var(--red);border-color:var(--red)}
+.filter-btn.f-warning.active{background:var(--amber);border-color:var(--amber)}
+.filter-btn.f-normal.active{background:var(--green);border-color:var(--green)}
+
+/* ═══════════════════════════════════════ CONTENT AREA */
+.content-wrap{
+  flex:1;overflow:hidden;display:flex;gap:0;
+}
+.center-pane{
+  flex:1;overflow-y:auto;padding:24px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.center-pane::-webkit-scrollbar{width:4px}
+.center-pane::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ═══════════════════════════════════════ SUMMARY STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:18px 20px;display:flex;align-items:center;gap:14px;
+  box-shadow:var(--sh-sm);transition:all .2s;cursor:default;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.stat-icon{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.stat-val{font-family:var(--ff-d);font-size:26px;font-weight:800;line-height:1;letter-spacing:-1px}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:3px;font-weight:500}
+.stat-delta{font-size:11px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:3px}
+
+/* ═══════════════════════════════════════ SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-family:var(--ff-d);font-size:14px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px}
+.section-count{font-size:11px;font-weight:700;font-family:var(--ff-d);color:var(--text-muted);background:var(--surface2);border:1px solid var(--border);padding:2px 8px;border-radius:100px}
+
+/* ═══════════════════════════════════════ BED CARDS GRID */
+.beds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+
+.bed-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:16px;overflow:hidden;cursor:pointer;
+  transition:all .25s ease;box-shadow:var(--sh-sm);
+  position:relative;
+}
+.bed-card:hover{box-shadow:var(--sh-lg);transform:translateY(-3px)}
+.bed-card.status-critical{border-color:rgba(220,38,38,.35)}
+.bed-card.status-warning{border-color:rgba(217,119,6,.3)}
+.bed-card.status-normal{border-color:rgba(5,150,105,.2)}
+.bed-card.status-critical:hover{border-color:rgba(220,38,38,.6);box-shadow:0 12px 40px rgba(220,38,38,.15)}
+.bed-card.status-warning:hover{border-color:rgba(217,119,6,.5);box-shadow:0 12px 40px rgba(217,119,6,.12)}
+
+/* Card top stripe */
+.card-stripe{height:4px;width:100%}
+.stripe-critical{background:linear-gradient(90deg,var(--red),#f87171)}
+.stripe-warning{background:linear-gradient(90deg,var(--amber),#fbbf24)}
+.stripe-normal{background:linear-gradient(90deg,var(--green),#34d399)}
+
+/* Card header */
+.card-head{
+  padding:14px 16px 12px;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  border-bottom:1px solid var(--border2);
+}
+.card-bed-info{}
+.card-bed-num{font-family:var(--ff-d);font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.card-patient-name{font-family:var(--ff-d);font-size:15px;font-weight:700;color:var(--text-primary);letter-spacing:-.3px}
+.card-patient-id{font-size:11px;color:var(--text-muted);margin-top:1px}
+
+.status-badge{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:100px;
+  font-family:var(--ff-d);font-size:11px;font-weight:800;letter-spacing:.5px;
+  flex-shrink:0;
+}
+.badge-critical{background:var(--red-lt);color:var(--red-dark);border:1px solid var(--red-mid)}
+.badge-warning{background:var(--amber-lt);color:var(--amber-dark);border:1px solid var(--amber-mid)}
+.badge-normal{background:var(--green-lt);color:var(--green-dark);border:1px solid var(--green-mid)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* Card body */
+.card-body{padding:14px 16px}
+
+/* IV bag + metrics row */
+.card-main-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+
+/* IV bag visual */
+.iv-bag-wrap{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.iv-bag{
+  width:36px;height:72px;position:relative;
+  border:2px solid var(--border);border-radius:6px 6px 10px 10px;
+  background:var(--surface2);overflow:hidden;
+}
+.iv-fill{
+  position:absolute;bottom:0;left:0;right:0;
+  border-radius:0 0 8px 8px;
+  transition:height 1.5s ease;
+}
+.fill-critical{background:linear-gradient(0deg,rgba(220,38,38,.8),rgba(220,38,38,.3))}
+.fill-warning{background:linear-gradient(0deg,rgba(217,119,6,.8),rgba(217,119,6,.3))}
+.fill-normal{background:linear-gradient(0deg,rgba(5,150,105,.75),rgba(5,150,105,.25))}
+.iv-pct{font-family:var(--ff-d);font-size:11px;font-weight:800;color:var(--text-secondary)}
+.iv-drip{width:2px;height:10px;background:var(--border);border-radius:1px;margin-bottom:2px}
+.iv-drop{
+  width:5px;height:7px;border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;
+  background:rgba(26,104,240,.4);
+  animation:drip 1.8s ease-in infinite;
+}
+@keyframes drip{0%{transform:translateY(0);opacity:0}20%{opacity:1}80%{opacity:.7}100%{transform:translateY(14px);opacity:0}}
+
+/* Metrics grid */
+.metrics-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric-item{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px}
+.metric-item-label{font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.metric-item-val{font-family:var(--ff-d);font-size:18px;font-weight:800;letter-spacing:-1px;line-height:1}
+.metric-item-sub{font-size:10px;color:var(--text-muted);margin-top:2px}
+.metric-critical{color:var(--red)}
+.metric-warning{color:var(--amber)}
+.metric-normal{color:var(--green)}
+.metric-blue{color:var(--blue)}
+
+.trend-up{color:var(--red);font-size:10px;margin-left:3px}
+.trend-down{color:var(--green);font-size:10px;margin-left:3px}
+.trend-stable{color:var(--text-muted);font-size:10px;margin-left:3px}
+
+/* Sparkline chart */
+.card-chart{
+  background:var(--surface2);border:1px solid var(--border2);border-radius:10px;
+  padding:10px 12px;margin-bottom:12px;
+}
+.chart-label{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.chart-svg{width:100%;height:44px;overflow:visible}
+
+/* Card footer */
+.card-footer{
+  padding:10px 16px;border-top:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface2);
+}
+.card-fluid-info{font-size:12px;color:var(--text-secondary);font-weight:500;display:flex;align-items:center;gap:6px}
+.card-fluid-dot{width:7px;height:7px;border-radius:50%;background:var(--blue-mid);border:1.5px solid var(--blue)}
+.card-view-btn{
+  font-size:11px;font-weight:700;font-family:var(--ff-d);color:var(--blue);
+  background:var(--blue-lt);border:1px solid rgba(26,104,240,.15);
+  padding:5px 12px;border-radius:7px;cursor:pointer;transition:all .18s;border-style:solid;
+}
+.card-view-btn:hover{background:var(--blue);color:#fff}
+
+/* Alert badge on critical cards */
+.card-alert-bar{
+  background:linear-gradient(90deg,var(--red-lt),transparent);
+  border-bottom:1px solid rgba(220,38,38,.12);
+  padding:7px 16px;display:flex;align-items:center;gap:7px;
+  font-size:12px;color:var(--red);font-weight:600;
+}
+.card-warn-bar{
+  background:linear-gradient(90deg,var(--amber-lt),transparent);
+  border-bottom:1px solid rgba(217,119,6,.12);
+  padding:7px 16px;display:flex;align-items:center;gap:7px;
+  font-size:12px;color:var(--amber);font-weight:600;
+}
+
+/* ═══════════════════════════════════════ ALERTS PANEL */
+.alerts-pane{
+  width:300px;flex-shrink:0;
+  background:var(--surface);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.alerts-pane-head{
+  padding:16px 18px;border-bottom:1px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.alerts-pane-title{font-family:var(--ff-d);font-size:13px;font-weight:700;color:var(--text-primary)}
+.alerts-clear-btn{font-size:11px;color:var(--blue);font-weight:600;cursor:pointer;background:none;border:none}
+.alerts-list{flex:1;overflow-y:auto;padding:12px}
+.alerts-list::-webkit-scrollbar{width:3px}
+.alerts-list::-webkit-scrollbar-thumb{background:var(--border)}
+
+.alert-item{
+  border-radius:10px;padding:12px 13px;margin-bottom:8px;
+  border-left:3px solid;position:relative;
+  animation:slideIn .3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.alert-item-critical{background:var(--red-lt);border-color:var(--red)}
+.alert-item-warning{background:var(--amber-lt);border-color:var(--amber)}
+.alert-item-info{background:var(--blue-lt);border-color:var(--blue)}
+.alert-item-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.alert-item-type{font-family:var(--ff-d);font-size:11px;font-weight:800;letter-spacing:.5px}
+.alert-item-time{font-size:10px;color:var(--text-muted);font-weight:500}
+.alert-item-msg{font-size:12px;color:var(--text-secondary);line-height:1.45;margin-bottom:6px}
+.alert-ack-btn{
+  font-size:10px;font-weight:700;font-family:var(--ff-d);
+  padding:3px 9px;border-radius:5px;cursor:pointer;border:none;
+  background:rgba(255,255,255,.7);color:var(--text-secondary);
+  transition:all .15s;
+}
+.alert-ack-btn:hover{background:white;color:var(--text-primary)}
+
+.no-alerts{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;gap:10px;padding:32px;text-align:center;
+}
+.no-alerts-icon{font-size:36px;opacity:.4}
+.no-alerts-text{font-size:13px;color:var(--text-muted);line-height:1.5}
+
+/* ═══════════════════════════════════════ DETAIL PANEL */
+.detail-overlay{
+  position:fixed;inset:0;background:rgba(6,14,31,.5);z-index:200;
+  display:none;backdrop-filter:blur(3px);
+}
+.detail-overlay.open{display:block;animation:fadeIn .2s ease}
+.detail-panel{
+  position:fixed;top:0;right:0;bottom:0;width:520px;
+  background:var(--surface);z-index:201;
+  display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:var(--sh-xl);overflow:hidden;
+}
+.detail-panel.open{transform:translateX(0)}
+.detail-head{
+  padding:18px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+  background:var(--surface);
+}
+.detail-close{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
+  background:transparent;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:16px;color:var(--text-secondary);transition:all .18s;
+}
+.detail-close:hover{background:var(--surface2);color:var(--text-primary)}
+.detail-body{flex:1;overflow-y:auto;padding:22px}
+.detail-body::-webkit-scrollbar{width:4px}
+.detail-body::-webkit-scrollbar-thumb{background:var(--border)}
+
+.detail-section{margin-bottom:24px}
+.detail-section-title{font-family:var(--ff-d);font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.detail-section-title::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* Large IV bag */
+.detail-iv-row{display:flex;gap:20px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:20px}
+.detail-iv-bag{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.detail-iv-visual{
+  width:52px;height:110px;
+  border:2px solid var(--border);border-radius:8px 8px 14px 14px;
+  background:white;overflow:hidden;position:relative;
+}
+.detail-iv-fill{position:absolute;bottom:0;left:0;right:0;border-radius:0 0 12px 12px;transition:height 1.5s ease}
+.detail-iv-pct{font-family:var(--ff-d);font-size:13px;font-weight:800;color:var(--text-secondary)}
+.detail-iv-stats{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.div-stat{background:white;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.div-stat-label{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.div-stat-val{font-family:var(--ff-d);font-size:20px;font-weight:800;letter-spacing:-1px;line-height:1}
+.div-stat-sub{font-size:11px;color:var(--text-muted);margin-top:3px}
+
+/* Flow history chart */
+.flow-chart-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px}
+.flow-chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.flow-chart-title{font-family:var(--ff-d);font-size:13px;font-weight:700;color:var(--text-primary)}
+.flow-chart-range{font-size:11px;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:6px}
+.flow-chart-svg{width:100%;height:80px}
+
+/* Alert history */
+.alert-history-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border2)}
+.alert-history-item:last-child{border-bottom:none}
+.ah-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ah-time{font-size:11px;color:var(--text-muted);font-weight:500;flex-shrink:0;width:52px}
+.ah-msg{font-size:13px;color:var(--text-secondary);line-height:1.4}
+
+/* Device info */
+.device-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.di-item{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px}
+.di-label{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.di-val{font-family:var(--ff-d);font-size:13px;font-weight:700;color:var(--text-primary)}
+
+/* Notes */
+.notes-area{
+  width:100%;border:1.5px solid var(--border);border-radius:10px;
+  padding:12px;font-size:13px;font-family:var(--ff-b);color:var(--text-primary);
+  background:var(--surface);outline:none;resize:none;min-height:80px;
+  transition:border-color .2s;
+}
+.notes-area:focus{border-color:var(--blue)}
+
+/* ═══════════════════════════════════════ TOAST */
+.toast-container{
+  position:fixed;bottom:24px;right:24px;z-index:1000;
+  display:flex;flex-direction:column;gap:10px;pointer-events:none;
+}
+.toast{
+  background:white;border:1px solid var(--border);border-radius:12px;
+  padding:12px 16px;box-shadow:var(--sh-lg);
+  display:flex;align-items:flex-start;gap:12px;
+  min-width:280px;max-width:340px;pointer-events:all;
+  animation:toastIn .35s cubic-bezier(.34,1.56,.64,1);
+  border-left:4px solid;
+}
+.toast-critical{border-left-color:var(--red)}
+.toast-warning{border-left-color:var(--amber)}
+.toast-info{border-left-color:var(--blue)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px) scale(.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+.toast-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.toast-title{font-family:var(--ff-d);font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:2px}
+.toast-msg{font-size:12px;color:var(--text-secondary);line-height:1.4}
+.toast-dismiss{margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:0 0 0 8px;flex-shrink:0;line-height:1}
+
+/* ═══════════════════════════════════════ ANIMATIONS */
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Shimmer loading */
+.shimmer{
+  background:linear-gradient(90deg,var(--g100) 0%,var(--g50) 50%,var(--g100) 100%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+
+/* ═══════════════════════════════════════ MISC */
+.dot-pulse{display:inline-block;width:7px;height:7px;border-radius:50%}
+.dp-red{background:var(--red);animation:ledBlink 1.2s ease-in-out infinite}
+.dp-amber{background:var(--amber);animation:ledBlink 2s ease-in-out infinite .3s}
+.dp-green{background:var(--green)}
+@keyframes ledBlink{0%,100%{opacity:1}50%{opacity:.35}}
+
+.empty-state{padding:48px 24px;text-align:center;color:var(--text-muted)}
+.empty-state-icon{font-size:40px;margin-bottom:12px;opacity:.5}
+.empty-state-text{font-size:14px;line-height:1.6}
+
+/* Scrollbar for beds */
+.center-pane{scrollbar-width:thin}
+
+/* ═══════════════════════════════════════ RESPONSIVE */
+@media(max-width:1200px){
+  .alerts-pane{display:none}
+  .beds-grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+}
+@media(max-width:900px){
+  :root{--sidebar-w:60px}
+  .sb-logo-text,.sb-nurse-name,.sb-nurse-role{display:none}
+  .sb-item span:not(.sb-icon){display:none}
+  .sb-section{display:none}
+  .sb-badge{display:none}
+  .sb-nurse{justify-content:center}
+  .sb-logo{justify-content:center;padding:16px 0}
+  .sb-logo-icon{margin:0 auto}
+  .sb-item{justify-content:center;padding:12px}
+  .beds-grid{grid-template-columns:1fr}
+}
+</style>
+<style></style></head>
+<body>
+
+<!-- ══════════════════════════════════ SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2C12 2 5 9.5 5 14a7 7 0 0014 0C19 9.5 12 2 12 2z"></path></svg>
+    </div>
+    <span class="sb-logo-text">Drop<span>Safe</span></span>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section">Monitor</div>
+    <button class="sb-item" onclick="setPage(&#39;dashboard&#39;)">
+      <span class="sb-icon">⊞</span> Ward Overview
+    </button>
+    <button class="sb-item active" onclick="setPage(&#39;alerts&#39;)">
+      <span class="sb-icon">🔔</span> Active Alerts
+      <span class="sb-badge" id="alertCountBadge">3</span>
+    </button>
+    <button class="sb-item" onclick="setPage(&#39;patients&#39;)">
+      <span class="sb-icon">👤</span> Patients
+    </button>
+    <div class="sb-section">Manage</div>
+    <button class="sb-item" onclick="setPage(&#39;devices&#39;)">
+      <span class="sb-icon">📡</span> Devices
+      <span class="sb-badge sb-badge-amber" id="deviceBadge">1</span>
+    </button>
+    <button class="sb-item" onclick="setPage(&#39;history&#39;)">
+      <span class="sb-icon">📋</span> History
+    </button>
+    <button class="sb-item" onclick="setPage(&#39;reports&#39;)">
+      <span class="sb-icon">📊</span> Reports
+    </button>
+    <div class="sb-section">Settings</div>
+    <button class="sb-item" onclick="setPage(&#39;settings&#39;)">
+      <span class="sb-icon">⚙️</span> Settings
+    </button>
+  </nav>
+
+  <div class="sb-footer">
+    <div class="sb-nurse">
+      <div class="sb-avatar">SR</div>
+      <div>
+        <div class="sb-nurse-name">Sr. Rekha Nair</div>
+        <div class="sb-nurse-role">Head Nurse · Surgical Ward</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════ MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <span class="header-ward">Surgical Ward B <span>· Apollo Hospital, Pune</span></span>
+      <div class="live-pill" style="opacity: 0.4;">
+        <div class="live-dot"></div>
+        <span class="live-text">LIVE</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="filter-bar">
+        <button class="filter-btn" onclick="setFilter(&#39;all&#39;,this)">All</button>
+        <button class="filter-btn f-critical" onclick="setFilter(&#39;critical&#39;,this)">🔴 Critical</button>
+        <button class="filter-btn f-warning active" onclick="setFilter(&#39;warning&#39;,this)">🟡 Warning</button>
+        <button class="filter-btn f-normal" onclick="setFilter(&#39;normal&#39;,this)">🟢 Normal</button>
+      </div>
+      <div id="clockDisplay" class="header-time">11:33:50 pm</div>
+      <div class="icon-btn" onclick="toggleRefresh()" id="refreshBtn" title="Resume live updates">⏸</div>
+      <div class="icon-btn" title="Notifications" style="position:relative">
+        🔔
+        <div class="notif-badge" id="notifBadge" style="display: flex;">2</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content-wrap">
+
+    <!-- CENTER PANE -->
+    <div class="center-pane" id="centerPane">
+
+      <!-- SUMMARY STATS -->
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card" onclick="setFilter(&#39;all&#39;,document.querySelector(&#39;.filter-btn.active&#39;))">
+          <div class="stat-icon" style="background:#eff4ff;font-size:22px">🛏️</div>
+          <div>
+            <div class="stat-val" id="statTotal" style="color:var(--navy)">6</div>
+            <div class="stat-label">Active IV Lines</div>
+            <div class="stat-delta" style="color:var(--green)">↑ All monitored</div>
+          </div>
+        </div>
+        <div class="stat-card" onclick="setFilter(&#39;critical&#39;,document.querySelectorAll(&#39;.filter-btn&#39;)[1])" style="cursor:pointer">
+          <div class="stat-icon" style="background:var(--red-lt);font-size:22px">🚨</div>
+          <div>
+            <div class="stat-val" id="statCritical" style="color:var(--red)">2</div>
+            <div class="stat-label">Critical Alerts</div>
+            <div class="stat-delta" style="color:var(--red)">⚠ Needs attention</div>
+          </div>
+        </div>
+        <div class="stat-card" onclick="setFilter(&#39;warning&#39;,document.querySelectorAll(&#39;.filter-btn&#39;)[2])">
+          <div class="stat-icon" style="background:var(--amber-lt);font-size:22px">⚠️</div>
+          <div>
+            <div class="stat-val" id="statWarning" style="color:var(--amber)">1</div>
+            <div class="stat-label">Warnings</div>
+            <div class="stat-delta" style="color:var(--amber)">→ Prepare replacement</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--green-lt);font-size:22px">✅</div>
+          <div>
+            <div class="stat-val" id="statNormal" style="color:var(--green)">3</div>
+            <div class="stat-label">Normal</div>
+            <div class="stat-delta" style="color:var(--green)">✓ All flowing well</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEDS SECTION HEADER -->
+      <div class="section-header">
+        <div class="section-title">
+          🛏️ Bed Monitor
+          <span class="section-count" id="visibleCount">6 beds</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:var(--text-muted)">Last sync: <span id="lastSync">5m ago</span></span>
+        </div>
+      </div>
+
+      <!-- BEDS GRID -->
+      <div class="beds-grid" id="bedsGrid"><div class="bed-card status-critical" onclick="openDetail(&#39;P-2401&#39;)" id="card-P-2401">
+    <div class="card-stripe stripe-critical"></div>
+    <div class="card-alert-bar"><div class="dot-pulse dp-red"></div>CRITICAL — Immediate action required: Bag critically low — 48 mL remaining</div>
+    <div class="card-head">
+      <div class="card-bed-info">
+        <div class="card-bed-num">Bay 2 · Bed 1</div>
+        <div class="card-patient-name">Arun Sharma</div>
+        <div class="card-patient-id">P-2401 · Age 58</div>
+      </div>
+      <div class="status-badge badge-critical">
+        <div class="badge-dot"></div>
+        CRITICAL
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-main-row">
+        <div class="iv-bag-wrap">
+          <div class="iv-drip"></div>
+          <div class="iv-drop"></div>
+          <div class="iv-bag">
+            <div class="iv-fill fill-critical" style="height:0%"></div>
+          </div>
+          <div class="iv-pct">0%</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-item-label">mL Remaining</div>
+            <div class="metric-item-val metric-critical">0</div>
+            <div class="metric-item-sub">of 500 mL</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">ETA Empty</div>
+            <div class="metric-item-val metric-critical">0m</div>
+            <div class="metric-item-sub">at current rate</div>
+          </div>
+          <div class="metric-item" style="grid-column:span 2">
+            <div class="metric-item-label">Flow Rate</div>
+            <div style="display:flex;align-items:baseline;gap:4px">
+              <div class="metric-item-val metric-blue">39</div>
+              <div style="font-size:12px;color:var(--text-muted)">mL/hr</div>
+              <div class="trend-down" style="font-size:11px;margin-left:4px">▼ Falling</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-chart">
+        <div class="chart-label">
+          <span>Flow Rate — Last 8 min</span>
+          <span style="font-weight:700;color:var(--text-secondary)">39 mL/hr now</span>
+        </div>
+        <svg viewBox="0 0 220 44" preserveAspectRatio="none" class="chart-svg">
+    <defs>
+      <lineargradient id="sfill-var(--red)" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--red)" stop-opacity=".25"></stop>
+        <stop offset="100%" stop-color="var(--red)" stop-opacity="0"></stop>
+      </lineargradient>
+    </defs>
+    <path d="M3,44 L3,17.615384615384613 L33.57142857142857,17.615384615384613 L64.14285714285714,17.615384615384613 L94.71428571428571,17.615384615384613 L125.28571428571428,20.53846153846154 L155.85714285714286,23.46153846153846 L186.42857142857142,23.46153846153846 L217,26.384615384615383 L217,44 Z" fill="url(#sfill-var(--red))"></path>
+    <path d="M3,17.615384615384613 L33.57142857142857,17.615384615384613 L64.14285714285714,17.615384615384613 L94.71428571428571,17.615384615384613 L125.28571428571428,20.53846153846154 L155.85714285714286,23.46153846153846 L186.42857142857142,23.46153846153846 L217,26.384615384615383" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="217" cy="26.384615384615383" r="3" fill="var(--red)" stroke="white" stroke-width="1.5"></circle>
+  </svg>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="card-fluid-info">
+        <div class="card-fluid-dot"></div>
+        0.9% Normal Saline
+      </div>
+      <button class="card-view-btn" onclick="event.stopPropagation();openDetail(&#39;P-2401&#39;)">View Detail →</button>
+    </div>
+  </div><div class="bed-card status-warning" onclick="openDetail(&#39;P-2402&#39;)" id="card-P-2402">
+    <div class="card-stripe stripe-warning"></div>
+    <div class="card-warn-bar"><div class="dot-pulse dp-amber"></div>ETA to empty &lt; 3 hours</div>
+    <div class="card-head">
+      <div class="card-bed-info">
+        <div class="card-bed-num">Bay 2 · Bed 2</div>
+        <div class="card-patient-name">Sunita Patil</div>
+        <div class="card-patient-id">P-2402 · Age 43</div>
+      </div>
+      <div class="status-badge badge-warning">
+        <div class="badge-dot"></div>
+        WARNING
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-main-row">
+        <div class="iv-bag-wrap">
+          <div class="iv-drip"></div>
+          <div class="iv-drop"></div>
+          <div class="iv-bag">
+            <div class="iv-fill fill-warning" style="height:7%"></div>
+          </div>
+          <div class="iv-pct">7%</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-item-label">mL Remaining</div>
+            <div class="metric-item-val metric-warning">70.4</div>
+            <div class="metric-item-sub">of 1000 mL</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">ETA Empty</div>
+            <div class="metric-item-val metric-warning">55m</div>
+            <div class="metric-item-sub">at current rate</div>
+          </div>
+          <div class="metric-item" style="grid-column:span 2">
+            <div class="metric-item-label">Flow Rate</div>
+            <div style="display:flex;align-items:baseline;gap:4px">
+              <div class="metric-item-val metric-blue">77</div>
+              <div style="font-size:12px;color:var(--text-muted)">mL/hr</div>
+              <div class="trend-stable" style="font-size:11px;margin-left:4px">→ Stable</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-chart">
+        <div class="chart-label">
+          <span>Flow Rate — Last 8 min</span>
+          <span style="font-weight:700;color:var(--text-secondary)">77 mL/hr now</span>
+        </div>
+        <svg viewBox="0 0 220 44" preserveAspectRatio="none" class="chart-svg">
+    <defs>
+      <lineargradient id="sfill-var(--amber)" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--amber)" stop-opacity=".25"></stop>
+        <stop offset="100%" stop-color="var(--amber)" stop-opacity="0"></stop>
+      </lineargradient>
+    </defs>
+    <path d="M3,44 L3,25.166666666666664 L33.57142857142857,22 L64.14285714285714,22 L94.71428571428571,22 L125.28571428571428,22 L155.85714285714286,18.833333333333332 L186.42857142857142,18.833333333333332 L217,18.833333333333332 L217,44 Z" fill="url(#sfill-var(--amber))"></path>
+    <path d="M3,25.166666666666664 L33.57142857142857,22 L64.14285714285714,22 L94.71428571428571,22 L125.28571428571428,22 L155.85714285714286,18.833333333333332 L186.42857142857142,18.833333333333332 L217,18.833333333333332" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="217" cy="18.833333333333332" r="3" fill="var(--amber)" stroke="white" stroke-width="1.5"></circle>
+  </svg>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="card-fluid-info">
+        <div class="card-fluid-dot"></div>
+        Dextrose 5% in Water
+      </div>
+      <button class="card-view-btn" onclick="event.stopPropagation();openDetail(&#39;P-2402&#39;)">View Detail →</button>
+    </div>
+  </div><div class="bed-card status-normal" onclick="openDetail(&#39;P-2403&#39;)" id="card-P-2403">
+    <div class="card-stripe stripe-normal"></div>
+    
+    <div class="card-head">
+      <div class="card-bed-info">
+        <div class="card-bed-num">Bay 3 · Bed 1</div>
+        <div class="card-patient-name">Ravi Kulkarni</div>
+        <div class="card-patient-id">P-2403 · Age 67</div>
+      </div>
+      <div class="status-badge badge-normal">
+        <div class="badge-dot"></div>
+        NORMAL
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-main-row">
+        <div class="iv-bag-wrap">
+          <div class="iv-drip"></div>
+          <div class="iv-drop"></div>
+          <div class="iv-bag">
+            <div class="iv-fill fill-normal" style="height:61%"></div>
+          </div>
+          <div class="iv-pct">61%</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-item-label">mL Remaining</div>
+            <div class="metric-item-val metric-normal">460.7</div>
+            <div class="metric-item-sub">of 750 mL</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">ETA Empty</div>
+            <div class="metric-item-val metric-normal">10h 43m</div>
+            <div class="metric-item-sub">at current rate</div>
+          </div>
+          <div class="metric-item" style="grid-column:span 2">
+            <div class="metric-item-label">Flow Rate</div>
+            <div style="display:flex;align-items:baseline;gap:4px">
+              <div class="metric-item-val metric-blue">43</div>
+              <div style="font-size:12px;color:var(--text-muted)">mL/hr</div>
+              <div class="trend-stable" style="font-size:11px;margin-left:4px">→ Stable</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-chart">
+        <div class="chart-label">
+          <span>Flow Rate — Last 8 min</span>
+          <span style="font-weight:700;color:var(--text-secondary)">43 mL/hr now</span>
+        </div>
+        <svg viewBox="0 0 220 44" preserveAspectRatio="none" class="chart-svg">
+    <defs>
+      <lineargradient id="sfill-var(--green)" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--green)" stop-opacity=".25"></stop>
+        <stop offset="100%" stop-color="var(--green)" stop-opacity="0"></stop>
+      </lineargradient>
+    </defs>
+    <path d="M3,44 L3,20.272727272727273 L33.57142857142857,23.727272727272727 L64.14285714285714,23.727272727272727 L94.71428571428571,23.727272727272727 L125.28571428571428,23.727272727272727 L155.85714285714286,23.727272727272727 L186.42857142857142,20.272727272727273 L217,20.272727272727273 L217,44 Z" fill="url(#sfill-var(--green))"></path>
+    <path d="M3,20.272727272727273 L33.57142857142857,23.727272727272727 L64.14285714285714,23.727272727272727 L94.71428571428571,23.727272727272727 L125.28571428571428,23.727272727272727 L155.85714285714286,23.727272727272727 L186.42857142857142,20.272727272727273 L217,20.272727272727273" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="217" cy="20.272727272727273" r="3" fill="var(--green)" stroke="white" stroke-width="1.5"></circle>
+  </svg>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="card-fluid-info">
+        <div class="card-fluid-dot"></div>
+        Lactated Ringer's
+      </div>
+      <button class="card-view-btn" onclick="event.stopPropagation();openDetail(&#39;P-2403&#39;)">View Detail →</button>
+    </div>
+  </div><div class="bed-card status-critical" onclick="openDetail(&#39;P-2404&#39;)" id="card-P-2404">
+    <div class="card-stripe stripe-critical"></div>
+    <div class="card-alert-bar"><div class="dot-pulse dp-red"></div>CRITICAL — Immediate action required: Flow critically low — 59.9 mL remaining</div>
+    <div class="card-head">
+      <div class="card-bed-info">
+        <div class="card-bed-num">Bay 3 · Bed 2</div>
+        <div class="card-patient-name">Meera Joshi</div>
+        <div class="card-patient-id">P-2404 · Age 29</div>
+      </div>
+      <div class="status-badge badge-critical">
+        <div class="badge-dot"></div>
+        CRITICAL
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-main-row">
+        <div class="iv-bag-wrap">
+          <div class="iv-drip"></div>
+          <div class="iv-drop"></div>
+          <div class="iv-bag">
+            <div class="iv-fill fill-critical" style="height:12%"></div>
+          </div>
+          <div class="iv-pct">12%</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-item-label">mL Remaining</div>
+            <div class="metric-item-val metric-critical">59.2</div>
+            <div class="metric-item-sub">of 500 mL</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">ETA Empty</div>
+            <div class="metric-item-val metric-critical">40m</div>
+            <div class="metric-item-sub">at current rate</div>
+          </div>
+          <div class="metric-item" style="grid-column:span 2">
+            <div class="metric-item-label">Flow Rate</div>
+            <div style="display:flex;align-items:baseline;gap:4px">
+              <div class="metric-item-val metric-blue">88</div>
+              <div style="font-size:12px;color:var(--text-muted)">mL/hr</div>
+              <div class="trend-stable" style="font-size:11px;margin-left:4px">→ Stable</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-chart">
+        <div class="chart-label">
+          <span>Flow Rate — Last 8 min</span>
+          <span style="font-weight:700;color:var(--text-secondary)">88 mL/hr now</span>
+        </div>
+        <svg viewBox="0 0 220 44" preserveAspectRatio="none" class="chart-svg">
+    <defs>
+      <lineargradient id="sfill-var(--red)" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--red)" stop-opacity=".25"></stop>
+        <stop offset="100%" stop-color="var(--red)" stop-opacity="0"></stop>
+      </lineargradient>
+    </defs>
+    <path d="M3,44 L3,20.272727272727273 L33.57142857142857,20.272727272727273 L64.14285714285714,20.272727272727273 L94.71428571428571,20.272727272727273 L125.28571428571428,23.727272727272727 L155.85714285714286,23.727272727272727 L186.42857142857142,23.727272727272727 L217,23.727272727272727 L217,44 Z" fill="url(#sfill-var(--red))"></path>
+    <path d="M3,20.272727272727273 L33.57142857142857,20.272727272727273 L64.14285714285714,20.272727272727273 L94.71428571428571,20.272727272727273 L125.28571428571428,23.727272727272727 L155.85714285714286,23.727272727272727 L186.42857142857142,23.727272727272727 L217,23.727272727272727" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="217" cy="23.727272727272727" r="3" fill="var(--red)" stroke="white" stroke-width="1.5"></circle>
+  </svg>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="card-fluid-info">
+        <div class="card-fluid-dot"></div>
+        0.9% Normal Saline
+      </div>
+      <button class="card-view-btn" onclick="event.stopPropagation();openDetail(&#39;P-2404&#39;)">View Detail →</button>
+    </div>
+  </div><div class="bed-card status-normal" onclick="openDetail(&#39;P-2405&#39;)" id="card-P-2405">
+    <div class="card-stripe stripe-normal"></div>
+    
+    <div class="card-head">
+      <div class="card-bed-info">
+        <div class="card-bed-num">Bay 4 · Bed 1</div>
+        <div class="card-patient-name">Vikram Desai</div>
+        <div class="card-patient-id">P-2405 · Age 51</div>
+      </div>
+      <div class="status-badge badge-normal">
+        <div class="badge-dot"></div>
+        NORMAL
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-main-row">
+        <div class="iv-bag-wrap">
+          <div class="iv-drip"></div>
+          <div class="iv-drop"></div>
+          <div class="iv-bag">
+            <div class="iv-fill fill-normal" style="height:64%"></div>
+          </div>
+          <div class="iv-pct">64%</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-item-label">mL Remaining</div>
+            <div class="metric-item-val metric-normal">638.1</div>
+            <div class="metric-item-sub">of 1000 mL</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">ETA Empty</div>
+            <div class="metric-item-val metric-normal">10h 8m</div>
+            <div class="metric-item-sub">at current rate</div>
+          </div>
+          <div class="metric-item" style="grid-column:span 2">
+            <div class="metric-item-label">Flow Rate</div>
+            <div style="display:flex;align-items:baseline;gap:4px">
+              <div class="metric-item-val metric-blue">63</div>
+              <div style="font-size:12px;color:var(--text-muted)">mL/hr</div>
+              <div class="trend-up" style="font-size:11px;margin-left:4px">▲ Rising</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-chart">
+        <div class="chart-label">
+          <span>Flow Rate — Last 8 min</span>
+          <span style="font-weight:700;color:var(--text-secondary)">63 mL/hr now</span>
+        </div>
+        <svg viewBox="0 0 220 44" preserveAspectRatio="none" class="chart-svg">
+    <defs>
+      <lineargradient id="sfill-var(--green)" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--green)" stop-opacity=".25"></stop>
+        <stop offset="100%" stop-color="var(--green)" stop-opacity="0"></stop>
+      </lineargradient>
+    </defs>
+    <path d="M3,44 L3,25.166666666666664 L33.57142857142857,25.166666666666664 L64.14285714285714,25.166666666666664 L94.71428571428571,25.166666666666664 L125.28571428571428,25.166666666666664 L155.85714285714286,22 L186.42857142857142,22 L217,18.833333333333332 L217,44 Z" fill="url(#sfill-var(--green))"></path>
+    <path d="M3,25.166666666666664 L33.57142857142857,25.166666666666664 L64.14285714285714,25.166666666666664 L94.71428571428571,25.166666666666664 L125.28571428571428,25.166666666666664 L155.85714285714286,22 L186.42857142857142,22 L217,18.833333333333332" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="217" cy="18.833333333333332" r="3" fill="var(--green)" stroke="white" stroke-width="1.5"></circle>
+  </svg>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="card-fluid-info">
+        <div class="card-fluid-dot"></div>
+        Dextrose 10%
+      </div>
+      <button class="card-view-btn" onclick="event.stopPropagation();openDetail(&#39;P-2405&#39;)">View Detail →</button>
+    </div>
+  </div><div class="bed-card status-normal" onclick="openDetail(&#39;P-2406&#39;)" id="card-P-2406">
+    <div class="card-stripe stripe-normal"></div>
+    
+    <div class="card-head">
+      <div class="card-bed-info">
+        <div class="card-bed-num">Bay 4 · Bed 2</div>
+        <div class="card-patient-name">Priya Reddy</div>
+        <div class="card-patient-id">P-2406 · Age 35</div>
+      </div>
+      <div class="status-badge badge-normal">
+        <div class="badge-dot"></div>
+        NORMAL
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-main-row">
+        <div class="iv-bag-wrap">
+          <div class="iv-drip"></div>
+          <div class="iv-drop"></div>
+          <div class="iv-bag">
+            <div class="iv-fill fill-normal" style="height:64%"></div>
+          </div>
+          <div class="iv-pct">64%</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-item-label">mL Remaining</div>
+            <div class="metric-item-val metric-normal">320.3</div>
+            <div class="metric-item-sub">of 500 mL</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">ETA Empty</div>
+            <div class="metric-item-val metric-normal">6h 58m</div>
+            <div class="metric-item-sub">at current rate</div>
+          </div>
+          <div class="metric-item" style="grid-column:span 2">
+            <div class="metric-item-label">Flow Rate</div>
+            <div style="display:flex;align-items:baseline;gap:4px">
+              <div class="metric-item-val metric-blue">46</div>
+              <div style="font-size:12px;color:var(--text-muted)">mL/hr</div>
+              <div class="trend-stable" style="font-size:11px;margin-left:4px">→ Stable</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-chart">
+        <div class="chart-label">
+          <span>Flow Rate — Last 8 min</span>
+          <span style="font-weight:700;color:var(--text-secondary)">46 mL/hr now</span>
+        </div>
+        <svg viewBox="0 0 220 44" preserveAspectRatio="none" class="chart-svg">
+    <defs>
+      <lineargradient id="sfill-var(--green)" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--green)" stop-opacity=".25"></stop>
+        <stop offset="100%" stop-color="var(--green)" stop-opacity="0"></stop>
+      </lineargradient>
+    </defs>
+    <path d="M3,44 L3,20.272727272727273 L33.57142857142857,23.727272727272727 L64.14285714285714,23.727272727272727 L94.71428571428571,23.727272727272727 L125.28571428571428,23.727272727272727 L155.85714285714286,23.727272727272727 L186.42857142857142,23.727272727272727 L217,23.727272727272727 L217,44 Z" fill="url(#sfill-var(--green))"></path>
+    <path d="M3,20.272727272727273 L33.57142857142857,23.727272727272727 L64.14285714285714,23.727272727272727 L94.71428571428571,23.727272727272727 L125.28571428571428,23.727272727272727 L155.85714285714286,23.727272727272727 L186.42857142857142,23.727272727272727 L217,23.727272727272727" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="217" cy="23.727272727272727" r="3" fill="var(--green)" stroke="white" stroke-width="1.5"></circle>
+  </svg>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="card-fluid-info">
+        <div class="card-fluid-dot"></div>
+        0.45% Normal Saline
+      </div>
+      <button class="card-view-btn" onclick="event.stopPropagation();openDetail(&#39;P-2406&#39;)">View Detail →</button>
+    </div>
+  </div></div>
+
+    </div>
+
+    <!-- ALERTS PANEL -->
+    <aside class="alerts-pane">
+      <div class="alerts-pane-head">
+        <span class="alerts-pane-title">🔔 Live Alerts</span>
+        <button class="alerts-clear-btn" onclick="clearAllAlerts()">Clear all</button>
+      </div>
+      <div class="alerts-list" id="alertsList">
+    <div class="alert-item alert-item-critical" id="alert-0">
+      <div class="alert-item-head">
+        <span class="alert-item-type" style="color:var(--red)">CRITICAL</span>
+        <span class="alert-item-time">11:27 pm</span>
+      </div>
+      <div class="alert-item-msg"><strong>Meera Joshi</strong> — Critical: only 59.9 mL left. Immediate action required.</div>
+      <button class="alert-ack-btn" onclick="ackAlert(0)">Acknowledge ✓</button>
+    </div>
+    <div class="alert-item alert-item-warning" id="alert-1">
+      <div class="alert-item-head">
+        <span class="alert-item-type" style="color:var(--amber)">WARNING</span>
+        <span class="alert-item-time">10:28 pm</span>
+      </div>
+      <div class="alert-item-msg"><strong>Meera Joshi</strong> — Warning: 2h 26m remaining — prepare replacement.</div>
+      <button class="alert-ack-btn" onclick="ackAlert(1)">Acknowledge ✓</button>
+    </div>
+    <div class="alert-item alert-item-warning" id="alert-2">
+      <div class="alert-item-head">
+        <span class="alert-item-type" style="color:var(--amber)">WARNING</span>
+        <span class="alert-item-time">10:28 pm</span>
+      </div>
+      <div class="alert-item-msg"><strong>Sunita Patil</strong> — Warning: 2h 40m remaining — prepare replacement.</div>
+      <button class="alert-ack-btn" onclick="ackAlert(2)">Acknowledge ✓</button>
+    </div>
+    <div class="alert-item alert-item-critical" id="alert-3">
+      <div class="alert-item-head">
+        <span class="alert-item-type" style="color:var(--red)">CRITICAL</span>
+        <span class="alert-item-time">10:28 pm</span>
+      </div>
+      <div class="alert-item-msg"><strong>Arun Sharma</strong> — Critical: only 48 mL left. Immediate action needed.</div>
+      <button class="alert-ack-btn" onclick="ackAlert(3)">Acknowledge ✓</button>
+    </div></div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetail()"></div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-head">
+    <div>
+      <div id="detailBedNum" style="font-family:var(--ff-d);font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">Bay 4 · Bed 2</div>
+      <div id="detailPatientName" style="font-family:var(--ff-d);font-size:17px;font-weight:800;color:var(--text-primary);letter-spacing:-.3px">Priya Reddy</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div id="detailBadge"><div class="status-badge badge-normal"><div class="badge-dot"></div>NORMAL</div></div>
+      <button class="detail-close" onclick="closeDetail()">✕</button>
+    </div>
+  </div>
+  <div class="detail-body" id="detailBody">
+    <!-- IV Overview -->
+    <div class="detail-section">
+      <div class="detail-section-title">IV Status</div>
+      <div class="detail-iv-row">
+        <div class="detail-iv-bag">
+          <div class="detail-iv-visual">
+            <div class="detail-iv-fill fill-normal" style="height:65%"></div>
+          </div>
+          <div class="detail-iv-pct">65%</div>
+          <div style="font-size:10px;color:var(--text-muted)">remaining</div>
+        </div>
+        <div class="detail-iv-stats">
+          <div class="div-stat"><div class="div-stat-label">mL Left</div><div class="div-stat-val" style="color:var(--green)">323.5</div><div class="div-stat-sub">of 500 mL</div></div>
+          <div class="div-stat"><div class="div-stat-label">ETA Empty</div><div class="div-stat-val" style="color:var(--green)">6h 44m</div><div class="div-stat-sub">at current rate</div></div>
+          <div class="div-stat"><div class="div-stat-label">Flow Rate</div><div class="div-stat-val" style="color:var(--blue)">48</div><div class="div-stat-sub">mL/hr</div></div>
+          <div class="div-stat"><div class="div-stat-label">Fluid Type</div><div class="div-stat-val" style="font-size:11px;letter-spacing:0;font-weight:700">0.45% Normal Saline</div><div class="div-stat-sub">prescribed</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flow Chart -->
+    <div class="detail-section">
+      <div class="detail-section-title">Flow Rate History</div>
+      <div class="flow-chart-wrap">
+        <div class="flow-chart-head">
+          <span class="flow-chart-title">mL/hr over last 8 minutes</span>
+          <span class="flow-chart-range">Live · 30s intervals</span>
+        </div>
+        <svg viewBox="0 0 440 100" preserveAspectRatio="none" class="flow-chart-svg" style="height:100px">
+    <defs>
+      <lineargradient id="lfill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--green)" stop-opacity=".2"></stop>
+        <stop offset="100%" stop-color="var(--green)" stop-opacity="0"></stop>
+      </lineargradient>
+    </defs>
+    <line x1="4" y1="4" x2="436" y2="4" stroke="var(--border2)" stroke-width="1"></line><line x1="4" y1="40" x2="436" y2="40" stroke="var(--border2)" stroke-width="1"></line><line x1="4" y1="76" x2="436" y2="76" stroke="var(--border2)" stroke-width="1"></line>
+    <path d="M4,80 L4.0,40.0 L32.8,40.0 L61.6,40.0 L90.4,34.9 L119.2,40.0 L148.0,45.1 L176.8,40.0 L205.6,40.0 L234.4,40.0 L263.2,34.9 L292.0,40.0 L320.8,40.0 L349.6,40.0 L378.4,40.0 L407.2,34.9 L436.0,40.0 L436,80 Z" fill="url(#lfill)"></path>
+    <path d="M4.0,40.0 L32.8,40.0 L61.6,40.0 L90.4,34.9 L119.2,40.0 L148.0,45.1 L176.8,40.0 L205.6,40.0 L234.4,40.0 L263.2,34.9 L292.0,40.0 L320.8,40.0 L349.6,40.0 L378.4,40.0 L407.2,34.9 L436.0,40.0" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="4.0" cy="40.0" r="2.5" fill="var(--green)" stroke="white" stroke-width="1.5"></circle><circle cx="436.0" cy="40.0" r="4" fill="var(--green)" stroke="white" stroke-width="1.5"></circle>
+  </svg>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--text-muted)">
+          <span>8 min ago</span><span>4 min ago</span><span>Now</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Info -->
+    <div class="detail-section">
+      <div class="detail-section-title">Patient Details</div>
+      <div class="device-info-grid">
+        <div class="di-item"><div class="di-label">Patient ID</div><div class="di-val">P-2406</div></div>
+        <div class="di-item"><div class="di-label">Age</div><div class="di-val">35 years</div></div>
+        <div class="di-item"><div class="di-label">Ward</div><div class="di-val">Surgical B</div></div>
+        <div class="di-item"><div class="di-label">Admitted</div><div class="di-val">1 day ago</div></div>
+      </div>
+    </div>
+
+    <!-- Alert History -->
+    
+
+    <!-- Device Info -->
+    <div class="detail-section">
+      <div class="detail-section-title">Device</div>
+      <div class="device-info-grid">
+        <div class="di-item"><div class="di-label">Device ID</div><div class="di-val">DS-022</div></div>
+        <div class="di-item"><div class="di-label">Battery</div>
+          <div class="di-val" style="color:var(--green)">95%</div>
+        </div>
+        <div class="di-item"><div class="di-label">Signal</div>
+          <div class="di-val" style="color:var(--green)">Strong</div>
+        </div>
+        <div class="di-item"><div class="di-label">Uptime</div><div class="di-val">22h 55m</div></div>
+        <div class="di-item" style="grid-column:span 2"><div class="di-label">Firmware</div><div class="di-val">v2.1.4</div></div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="detail-section">
+      <div class="detail-section-title">Nurse Notes</div>
+      <textarea class="notes-area" placeholder="Add notes for this patient…" id="notesArea"></textarea>
+      <button class="btn" style="margin-top:10px;padding:8px 18px;background:var(--blue);color:white;border:none;border-radius:8px;font-family:var(--ff-d);font-size:13px;font-weight:700;cursor:pointer" onclick="saveNote(&#39;P-2406&#39;)">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     FIREBASE SDKs  (compat v10 — works in plain HTML, no bundler needed)
+═══════════════════════════════════════════════════════════════════ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+ *  ██████╗ ██████╗  ██████╗ ██████╗ ███████╗ █████╗ ███████╗███████╗
+ *  ██╔══██╗██╔══██╗██╔═══██╗██╔══██╗██╔════╝██╔══██╗██╔════╝██╔════╝
+ *  ██║  ██║██████╔╝██║   ██║██████╔╝███████╗███████║█████╗  █████╗
+ *  ██║  ██║██╔══██╗██║   ██║██╔═══╝ ╚════██║██╔══██║██╔══╝  ██╔══╝
+ *  ██████╔╝██║  ██║╚██████╔╝██║     ███████║██║  ██║██║     ███████╗
+ *  ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝     ╚══════╝
+ *
+ *  FIREBASE-CONNECTED NURSE DASHBOARD
+ *  ─────────────────────────────────────────────────────────────────
+ *  HOW IT WORKS:
+ *  1. Your ESP32 pushes  { weight: <grams> }  to Firebase RTDB
+ *  2. This dashboard listens in real-time via onValue()
+ *  3. flowRate, mlLeft, ETA, status are all computed here
+ *  4. Patient metadata (name, bed, fluid) lives in DEVICE_MAP below
+ *
+ *  SETUP CHECKLIST:
+ *  [ ] Paste your Firebase config in STEP 1
+ *  [ ] Fill in DEVICE_MAP in STEP 2  (one entry per ESP32 device)
+ *  [ ] Confirm your RTDB path in STEP 3
+ *  [ ] Tune alert thresholds in STEP 4  (optional)
+ * ═══════════════════════════════════════════════════════════════════ */
+
+
+/* ─────────────────────────────────────────────────────────────────
+ *  STEP 1 — FIREBASE CONFIG
+ *  Get this from: Firebase Console → Project Settings → Your Apps
+ * ───────────────────────────────────────────────────────────────── */
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyAohhXIgzrTNuHcXXhWeYbNlrQXC3OzD8o",
+  authDomain:        "dropsafe-f2e96.firebaseapp.com",
+  databaseURL:       "https://dropsafe-f2e96-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:         "dropsafe-f2e96",
+  storageBucket:     "dropsafe-f2e96.firebasestorage.app",
+  messagingSenderId: "378582447973",
+  appId:             "1:378582447973:web:e10727ce84b08de1ec938c"
+};
+
+
+/* ─────────────────────────────────────────────────────────────────
+ *  STEP 2 — DEVICE → PATIENT MAP
+ *
+ *  Add one entry per DropSafe device.  The key MUST match the device
+ *  node name in your Firebase database exactly (case-sensitive).
+ *
+ *  Fields:
+ *    id          — patient ID shown on the card (any string you like)
+ *    name        — patient display name
+ *    age         — patient age (number)
+ *    bed         — bed label, e.g. "Bay 2 · Bed 1"
+ *    ward        — ward name
+ *    admitted    — admission label, e.g. "2 days ago"
+ *    fluid       — IV fluid name, e.g. "0.9% Normal Saline"
+ *    prescribed  — total prescribed volume in mL (e.g. 500)
+ *    tarePlusHook — weight in grams of the EMPTY bag + DropSafe hook
+ *                   If your ESP32 already sends tare-zeroed weight → set to 0
+ *    notes       — pre-filled nurse notes (optional)
+ * ───────────────────────────────────────────────────────────────── */
+const DEVICE_MAP = {
+  // Change 'DS-014' to 'node1' so it matches your Arduino path
+  'node1': {
+    id: 'P-2401',   name: 'Arun Sharma',    age: 58,
+    bed: 'Bay 2 · Bed 1',  ward: 'Surgical B',  admitted: '2 days ago',
+    fluid: '0.9% Normal Saline',  prescribed: 500,  tarePlusHook: 0,
+    notes: 'Patient moved to sitting position.'
+  },
+  // ... keep others or remove them if you're only testing one node
+
+  'DS-007': {
+    id: 'P-2402',   name: 'Sunita Patil',   age: 43,
+    bed: 'Bay 2 · Bed 2',  ward: 'Surgical B',  admitted: '1 day ago',
+    fluid: 'Dextrose 5% in Water',  prescribed: 1000,  tarePlusHook: 0,
+    notes: ''
+  },
+
+  'DS-003': {
+    id: 'P-2403',   name: 'Ravi Kulkarni',  age: 67,
+    bed: 'Bay 3 · Bed 1',  ward: 'Surgical B',  admitted: '4 days ago',
+    fluid: "Lactated Ringer's",  prescribed: 750,  tarePlusHook: 0,
+    notes: 'Post-op day 4. Tolerating well.'
+  },
+
+  'DS-019': {
+    id: 'P-2404',   name: 'Meera Joshi',    age: 29,
+    bed: 'Bay 3 · Bed 2',  ward: 'Surgical B',  admitted: '6 hours ago',
+    fluid: '0.9% Normal Saline',  prescribed: 500,  tarePlusHook: 0,
+    notes: 'New admission. Monitor closely.'
+  },
+
+  'DS-011': {
+    id: 'P-2405',   name: 'Vikram Desai',   age: 51,
+    bed: 'Bay 4 · Bed 1',  ward: 'Surgical B',  admitted: '3 days ago',
+    fluid: 'Dextrose 10%',  prescribed: 1000,  tarePlusHook: 0,
+    notes: 'Stable. Continue current rate.'
+  },
+
+  'DS-022': {
+    id: 'P-2406',   name: 'Priya Reddy',    age: 35,
+    bed: 'Bay 4 · Bed 2',  ward: 'Surgical B',  admitted: '1 day ago',
+    fluid: '0.45% Normal Saline',  prescribed: 500,  tarePlusHook: 0,
+    notes: ''
+  }
+
+  // ── ADD MORE DEVICES HERE ────────────────────────────────────────
+  // 'DS-025': { id: 'P-2407', name: '...', ... }
+};
+
+
+/* ─────────────────────────────────────────────────────────────────
+ *  STEP 3 — DATABASE PATH
+ *
+ *  Where your ESP32 writes to in Firebase RTDB.
+ *
+ *  COMMON STRUCTURES — uncomment the one that matches yours:
+ *
+ *  Option A (recommended):
+ *    /devices/DS-014/weight → 423.5
+ *    /devices/DS-014/timestamp → 1748200000000
+ *    DB_ROOT = 'devices'
+ *
+ *  Option B (flat):
+ *    /DS-014/weight → 423.5
+ *    DB_ROOT = ''    ← empty string means root
+ *
+ *  Option C (custom prefix):
+ *    /dropsafe/sensors/DS-014/weight → 423.5
+ *    DB_ROOT = 'dropsafe/sensors'
+ * ───────────────────────────────────────────────────────────────── */
+const DB_ROOT = 'dropsafe';          // ← Change this if needed
+
+/* Field names your ESP32 uses inside each device node */
+const FIELD_WEIGHT    = 'weight';      // grams (required)
+const FIELD_TIMESTAMP = 'timestamp';   // Unix ms (optional — we fallback to Date.now())
+const FIELD_BATTERY   = 'battery';     // % integer (optional — not required)
+const FIELD_RSSI      = 'rssi';        // dBm integer (optional — not required)
+
+
+/* ─────────────────────────────────────────────────────────────────
+ *  STEP 4 — ALERT THRESHOLDS  (optional — tune to your ward)
+ * ───────────────────────────────────────────────────────────────── */
+const THRESHOLDS = {
+  WARNING_ETA_MINS:   45,   // amber alert when ≤ N minutes remaining
+  CRITICAL_ETA_MINS:  15,   // red alert when ≤ N minutes remaining
+  MIN_FLOW_MLDHR:      2,   // mL/hr — below this = flow stopped / occluded
+  WARNING_PCT:        0.30, // amber if remaining < 30% of prescribed volume
+  OFFLINE_MINS:        5,   // mark device as offline after N minutes of silence
+};
+
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  ── INTERNALS — You should not need to edit below this line ──
+ * ═══════════════════════════════════════════════════════════════════ */
+
+/* ── App-level state ────────────────────────────────────────────── */
+let patients         = [];       // computed patient objects (fed to renderers)
+let alertFeed        = [];
+let activeFilter     = 'all';
+let selectedPatientId= null;
+let syncSeconds      = 0;
+let isLive           = true;
+let firebaseReady    = false;
+
+/* Per-device computation state */
+const deviceState = {};
+/*
+  deviceState[deviceId] = {
+    prevWeight:     null,   grams
+    prevTimestamp:  null,   ms
+    flowHistory:    [],     last 16 computed mL/hr values
+    prevStatus:     'normal',
+    offlineTimer:   null    (setInterval handle)
+  }
+*/
+
+/* ── Clock ───────────────────────────────────────────────────────── */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockDisplay').textContent =
+    now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ── Sync timer ─────────────────────────────────────────────────── */
+setInterval(() => {
+  syncSeconds++;
+  document.getElementById('lastSync').textContent = timeAgo(syncSeconds);
+}, 1000);
+
+/* ── Helpers ─────────────────────────────────────────────────────── */
+function statusColor(s)  { return s==='critical'?'var(--red)':s==='warning'?'var(--amber)':'var(--green)'; }
+function statusClass(s)  { return s==='critical'?'badge-critical':s==='warning'?'badge-warning':'badge-normal'; }
+function stripeClass(s)  { return s==='critical'?'stripe-critical':s==='warning'?'stripe-warning':'stripe-normal'; }
+function fillClass(s)    { return s==='critical'?'fill-critical':s==='warning'?'fill-warning':'fill-normal'; }
+function metricClass(s)  { return s==='critical'?'metric-critical':s==='warning'?'metric-warning':'metric-normal'; }
+function pct(p)          { return Math.min(100, Math.max(0, Math.round((p.mlLeft / p.prescribed) * 100))); }
+function etaLabel(mins) {
+  if (!isFinite(mins) || mins > 9000) return '—';
+  if (mins < 60) return mins + 'm';
+  return Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
+}
+function timeAgo(secs) {
+  if (secs < 10)  return 'just now';
+  if (secs < 60)  return secs + 's ago';
+  return Math.floor(secs / 60) + 'm ago';
+}
+function signalLabel(rssi) {
+  if (rssi === undefined || rssi === null) return 'N/A';
+  if (rssi > -60) return 'Strong';
+  if (rssi > -75) return 'Moderate';
+  return 'Weak';
+}
+
+/* ════════════════════════════════════════════════════════════════════
+ *  CORE — Weight → Metrics computation
+ *  Called every time Firebase fires a new weight value for a device
+ * ════════════════════════════════════════════════════════════════════ */
+function processDeviceReading(deviceId, rawData) {
+
+  const meta = DEVICE_MAP[deviceId];
+  if (!meta) return; // Device not in our map — ignore
+
+  /* ── 1. Extract fields from Firebase payload ───────────────────── */
+  const newWeight    = parseFloat(rawData[FIELD_WEIGHT]);
+  const newTimestamp = rawData[FIELD_TIMESTAMP] ? parseInt(rawData[FIELD_TIMESTAMP]) : Date.now();
+  const batteryPct   = rawData[FIELD_BATTERY] !== undefined ? rawData[FIELD_BATTERY] + '%' : 'N/A';
+  const rssi         = rawData[FIELD_RSSI];
+
+  if (isNaN(newWeight)) {
+    console.warn(`[DropSafe] Device ${deviceId}: invalid weight value`, rawData[FIELD_WEIGHT]);
+    return;
+  }
+
+  /* ── 2. Initialise per-device state on first reading ──────────── */
+  if (!deviceState[deviceId]) {
+    deviceState[deviceId] = {
+      prevWeight:    null,
+      prevTimestamp: null,
+      flowHistory:   [],
+      prevStatus:    'normal',
+      offlineTimer:  null
+    };
+  }
+  const ds = deviceState[deviceId];
+
+  /* ── 3. Clear offline timer — device just sent data ───────────── */
+  resetOfflineTimer(deviceId);
+
+  /* ── 4. Compute mlLeft (net fluid remaining) ──────────────────── */
+  const mlLeft = Math.max(0, Math.round(newWeight - meta.tarePlusHook));
+
+  /* ── 5. Compute flow rate (mL/hr) ────────────────────────────────
+   *  Need ≥ 2 readings.  On first reading, flowRate = 0.
+   * ─────────────────────────────────────────────────────────────── */
+  let flowRate = 0;
+
+  if (ds.prevWeight !== null && ds.prevTimestamp !== null) {
+    const weightDropGrams = ds.prevWeight - newWeight;    // positive = fluid depleted
+    const timeDeltaHrs    = (newTimestamp - ds.prevTimestamp) / 3_600_000;
+
+    if (timeDeltaHrs > 0) {
+      // Clamp to 0 — negative delta means bag was refilled or jitter
+      flowRate = Math.max(0, Math.round(weightDropGrams / timeDeltaHrs));
+    }
+  }
+
+  /* ── 6. Update rolling history (for sparkline chart) ────────────  */
+  ds.prevWeight    = newWeight;
+  ds.prevTimestamp = newTimestamp;
+
+  ds.flowHistory.push(flowRate);
+  if (ds.flowHistory.length > 16) ds.flowHistory.shift();
+
+  // Need ≥ 2 points for a line — pad with zeroes if first reading
+  const chartHistory = ds.flowHistory.length < 2
+    ? [0, ...ds.flowHistory]
+    : ds.flowHistory;
+
+  /* ── 7. Compute ETA ───────────────────────────────────────────── */
+  const eta = (flowRate > THRESHOLDS.MIN_FLOW_MLDHR)
+    ? Math.round((mlLeft / flowRate) * 60)
+    : (mlLeft < 5 ? 0 : 9999);    // bag empty or stopped
+
+  /* ── 8. Determine status ──────────────────────────────────────── */
+  let status = 'normal';
+  const pctRemaining = mlLeft / meta.prescribed;
+
+  if (
+    mlLeft < 5 ||
+    flowRate < THRESHOLDS.MIN_FLOW_MLDHR && ds.prevWeight !== null || // stopped
+    eta <= THRESHOLDS.CRITICAL_ETA_MINS
+  ) {
+    status = 'critical';
+  } else if (
+    eta <= THRESHOLDS.WARNING_ETA_MINS ||
+    pctRemaining < THRESHOLDS.WARNING_PCT
+  ) {
+    status = 'warning';
+  }
+
+  /* ── 9. Fire alerts on status change ─────────────────────────── */
+  if (ds.prevStatus !== status) {
+    if (status === 'critical') {
+      pushAlert('critical', meta.name,
+        `Critical: only ${mlLeft} mL left. Immediate action required.`);
+    } else if (status === 'warning' && ds.prevStatus === 'normal') {
+      pushAlert('warning', meta.name,
+        `Warning: approx. ${etaLabel(eta)} remaining — prepare replacement.`);
+    } else if (status === 'normal' && ds.prevStatus !== 'normal') {
+      showToast('info', meta.name, 'IV flow restored to normal.');
+    }
+  }
+  ds.prevStatus = status;
+
+  /* ── 10. Build the patient object (matches shape used by renderers) */
+  const existingPatient = patients.find(p => p.id === meta.id);
+  const alertHistory    = existingPatient ? existingPatient.alerts : [];
+
+  // Only append alert to history if new
+  if (status === 'critical' && (alertHistory.length === 0 ||
+      !alertHistory[alertHistory.length - 1].includes('critically'))) {
+    alertHistory.push(`Bag critically low — ${mlLeft} mL remaining`);
+  }
+
+  const patientObj = {
+    // From DEVICE_MAP
+    id:         meta.id,
+    name:       meta.name,
+    age:        meta.age,
+    bed:        meta.bed,
+    ward:       meta.ward,
+    admitted:   meta.admitted,
+    fluid:      meta.fluid,
+    prescribed: meta.prescribed,
+    notes:      existingPatient ? existingPatient.notes : meta.notes,
+    // Computed
+    mlLeft,
+    flowRate,
+    eta,
+    status,
+    history:    chartHistory,
+    alerts:     alertHistory,
+    lastSeen:   newTimestamp,
+    // Device info from Firebase fields
+    device: {
+      id:       deviceId,
+      battery:  batteryPct,
+      signal:   signalLabel(rssi),
+      uptime:   formatUptime(rawData.uptime),
+      firmware: rawData.firmware || 'v2.x'
+    }
+  };
+
+  /* ── 11. Update patients array ──────────────────────────────────  */
+  const idx = patients.findIndex(p => p.id === meta.id);
+  if (idx >= 0) {
+    patients[idx] = patientObj;
+  } else {
+    patients.push(patientObj);
+  }
+
+  /* ── 12. Refresh UI ─────────────────────────────────────────────  */
+  syncSeconds = 0;
+  document.getElementById('lastSync').textContent = 'just now';
+  renderBeds();
+  if (selectedPatientId === meta.id) openDetail(meta.id);
+}
+
+/* ── Offline detection ───────────────────────────────────────────── */
+function resetOfflineTimer(deviceId) {
+  const ds = deviceState[deviceId];
+  if (!ds) return;
+
+  if (ds.offlineTimer) clearTimeout(ds.offlineTimer);
+
+  ds.offlineTimer = setTimeout(() => {
+    // Mark device as offline in UI
+    const meta = DEVICE_MAP[deviceId];
+    if (!meta) return;
+    const p = patients.find(x => x.id === meta.id);
+    if (p) {
+      p.status = 'critical';
+      p.flowRate = 0;
+      p.alerts.push(`Device ${deviceId} offline — no data for ${THRESHOLDS.OFFLINE_MINS} min`);
+      pushAlert('critical', meta.name, `Device ${deviceId} went offline. Check Wi-Fi connection.`);
+      renderBeds();
+    }
+  }, THRESHOLDS.OFFLINE_MINS * 60 * 1000);
+}
+
+function formatUptime(secs) {
+  if (!secs) return 'N/A';
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  return `${h}h ${m}m`;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════
+ *  FIREBASE INIT + REALTIME LISTENERS
+ * ════════════════════════════════════════════════════════════════════ */
+function initFirebase() {
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+
+    /* ── Connection state → Live / Reconnecting pill ─────────────── */
+    db.ref('.info/connected').on('value', snap => {
+      const connected = snap.val();
+      const pill      = document.querySelector('.live-pill');
+      const liveText  = document.querySelector('.live-text');
+      const liveDot   = document.querySelector('.live-dot');
+
+      if (connected) {
+        pill.style.background      = 'var(--green-lt)';
+        pill.style.borderColor     = 'var(--green-mid)';
+        liveText.textContent       = 'LIVE';
+        liveText.style.color       = 'var(--green)';
+        liveDot.style.background   = 'var(--green)';
+        showToast('info', 'Firebase', 'Connected to Realtime Database ✓');
+      } else {
+        pill.style.background      = 'var(--amber-lt)';
+        pill.style.borderColor     = 'var(--amber-mid)';
+        liveText.textContent       = 'RECONNECTING…';
+        liveText.style.color       = 'var(--amber)';
+        liveDot.style.background   = 'var(--amber)';
+      }
+    });
+
+    /* ── Attach one listener per device in DEVICE_MAP ───────────── */
+    Object.keys(DEVICE_MAP).forEach(deviceId => {
+
+      // Build the database path for this device
+      const devicePath = DB_ROOT
+        ? `${DB_ROOT}/${deviceId}`
+        : deviceId;
+
+      console.log(`[DropSafe] Listening → /${devicePath}`);
+
+      db.ref(devicePath).on(
+        'value',
+        snapshot => {
+          const data = snapshot.val();
+          if (!data) {
+            console.warn(`[DropSafe] No data at /${devicePath}`);
+            return;
+          }
+          // data must contain at least FIELD_WEIGHT
+          if (data[FIELD_WEIGHT] === undefined) {
+            console.warn(`[DropSafe] Device ${deviceId}: missing "${FIELD_WEIGHT}" field`, data);
+            return;
+          }
+          processDeviceReading(deviceId, data);
+        },
+        error => {
+          console.error(`[DropSafe] Firebase error on ${devicePath}:`, error.message);
+          showToast('critical', 'Firebase Error', error.message);
+        }
+      );
+    });
+
+    firebaseReady = true;
+    console.log('[DropSafe] Firebase listeners active for', Object.keys(DEVICE_MAP).length, 'devices.');
+
+  } catch (err) {
+    console.error('[DropSafe] Firebase init failed:', err);
+    showToast('critical', 'Firebase Config Error',
+      'Check FIREBASE_CONFIG in the dashboard. Open console for details.');
+
+    // Fall back to demo data so the UI is not empty during development
+    loadDemoFallback();
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+ *  DEMO FALLBACK
+ *  Used automatically when Firebase config is missing/invalid,
+ *  so you can still see the full UI during development.
+ * ════════════════════════════════════════════════════════════════════ */
+function loadDemoFallback() {
+  console.warn('[DropSafe] Running on demo data — Firebase not connected.');
+  showToast('info', 'Demo Mode',
+    'Firebase not configured. Showing simulated data. Fill in FIREBASE_CONFIG to go live.');
+
+  const DEMO = [
+    { deviceId:'DS-014', weight:48,  ts:Date.now()-30000 },
+    { deviceId:'DS-007', weight:182, ts:Date.now()-28000 },
+    { deviceId:'DS-003', weight:520, ts:Date.now()-32000 },
+    { deviceId:'DS-019', weight:195, ts:Date.now()-25000 },
+    { deviceId:'DS-011', weight:720, ts:Date.now()-35000 },
+    { deviceId:'DS-022', weight:390, ts:Date.now()-27000 },
+  ];
+
+  // Seed first readings (no flow rate yet)
+  DEMO.forEach(({ deviceId, weight, ts }) => {
+    processDeviceReading(deviceId, {
+      [FIELD_WEIGHT]:    weight,
+      [FIELD_TIMESTAMP]: ts - 30000,
+      battery: 80, rssi: -55
+    });
+  });
+
+  // Seed second readings so flow rate is computed
+  setTimeout(() => {
+    DEMO.forEach(({ deviceId, weight }) => {
+      const drop = weight > 100 ? 0.25 : 0.1;
+      processDeviceReading(deviceId, {
+        [FIELD_WEIGHT]:    weight - drop,
+        [FIELD_TIMESTAMP]: Date.now(),
+        battery: 80, rssi: -55
+      });
+    });
+  }, 800);
+
+  // Simulate live updates every 4 s (demo only)
+  setInterval(() => {
+    if (!isLive) return;
+    patients.forEach(p => {
+      const deviceId = p.device.id;
+      const drift    = (Math.random() - 0.48) * 2;
+      const newMl    = Math.max(0, parseFloat((p.mlLeft - (p.flowRate / 120)).toFixed(1)));
+      processDeviceReading(deviceId, {
+        [FIELD_WEIGHT]:    newMl + parseFloat(DEVICE_MAP[deviceId]?.tarePlusHook || 0),
+        [FIELD_TIMESTAMP]: Date.now(),
+        battery: 80, rssi: -55
+      });
+    });
+  }, 4000);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════
+ *  UI RENDERERS  (unchanged from original dashboard)
+ * ════════════════════════════════════════════════════════════════════ */
+
+/* ── Sparkline SVG ───────────────────────────────────────────────── */
+function sparkline(data, color, fill = true) {
+  const W = 220, H = 44, pad = 3;
+  if (!data || data.length < 2) {
+    return `<svg viewBox="0 0 ${W} ${H}" class="chart-svg">
+      <text x="50%" y="50%" text-anchor="middle" fill="var(--text-muted)" font-size="10">
+        Waiting for data…
+      </text></svg>`;
+  }
+  const max = Math.max(...data) + 5, min = Math.max(0, Math.min(...data) - 5);
+  const range = max - min || 1;
+  const pts   = data.map((v, i) => {
+    const x = pad + (i / (data.length - 1)) * (W - pad * 2);
+    const y = H - pad - ((v - min) / range) * (H - pad * 2);
+    return `${x},${y}`;
+  });
+  const path     = `M${pts.join(' L')}`;
+  const fillPath = `M${pad},${H} L${pts.join(' L')} L${W - pad},${H} Z`;
+  const safeCol  = color.replace(/[^a-zA-Z0-9-]/g, '_');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="chart-svg">
+    <defs>
+      <linearGradient id="sfill-${safeCol}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%"   stop-color="${color}" stop-opacity=".25"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${fill ? `<path d="${fillPath}" fill="url(#sfill-${safeCol})"/>` : ''}
+    <path d="${path}" fill="none" stroke="${color}"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${pts[pts.length-1].split(',')[0]}"
+            cy="${pts[pts.length-1].split(',')[1]}"
+            r="3" fill="${color}" stroke="white" stroke-width="1.5"/>
+  </svg>`;
+}
+
+/* ── Render one bed card ─────────────────────────────────────────── */
+function renderCard(p) {
+  const pc        = pct(p);
+  const col       = statusColor(p.status);
+  const prevFlow  = p.history.length > 1 ? p.history[p.history.length - 2] : p.flowRate;
+  const trend     = p.flowRate > prevFlow ? '▲ Rising' : p.flowRate < prevFlow ? '▼ Falling' : '→ Stable';
+  const trendCls  = trend.startsWith('▲') ? 'trend-up' : trend.startsWith('▼') ? 'trend-down' : 'trend-stable';
+
+  const alertBar = p.status === 'critical'
+    ? `<div class="card-alert-bar"><div class="dot-pulse dp-red"></div>CRITICAL — Immediate action required: ${p.alerts[p.alerts.length-1]||''}</div>`
+    : p.status === 'warning'
+    ? `<div class="card-warn-bar"><div class="dot-pulse dp-amber"></div>${p.alerts[p.alerts.length-1]||'Prepare bag replacement soon'}</div>`
+    : '';
+
+  return `
+  <div class="bed-card status-${p.status}" onclick="openDetail('${p.id}')" id="card-${p.id}">
+    <div class="card-stripe ${stripeClass(p.status)}"></div>
+    ${alertBar}
+    <div class="card-head">
+      <div class="card-bed-info">
+        <div class="card-bed-num">${p.bed}</div>
+        <div class="card-patient-name">${p.name}</div>
+        <div class="card-patient-id">${p.id} · Age ${p.age}</div>
+      </div>
+      <div class="status-badge ${statusClass(p.status)}">
+        <div class="badge-dot"></div>
+        ${p.status.toUpperCase()}
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-main-row">
+        <div class="iv-bag-wrap">
+          <div class="iv-drip"></div>
+          <div class="iv-drop"></div>
+          <div class="iv-bag">
+            <div class="iv-fill ${fillClass(p.status)}" style="height:${pc}%"></div>
+          </div>
+          <div class="iv-pct">${pc}%</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-item-label">mL Remaining</div>
+            <div class="metric-item-val ${metricClass(p.status)}">${p.mlLeft}</div>
+            <div class="metric-item-sub">of ${p.prescribed} mL</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">ETA Empty</div>
+            <div class="metric-item-val ${metricClass(p.status)}">${etaLabel(p.eta)}</div>
+            <div class="metric-item-sub">at current rate</div>
+          </div>
+          <div class="metric-item" style="grid-column:span 2">
+            <div class="metric-item-label">Flow Rate</div>
+            <div style="display:flex;align-items:baseline;gap:4px">
+              <div class="metric-item-val metric-blue">${p.flowRate}</div>
+              <div style="font-size:12px;color:var(--text-muted)">mL/hr</div>
+              <div class="${trendCls}" style="font-size:11px;margin-left:4px">${trend}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-chart">
+        <div class="chart-label">
+          <span>Flow Rate — Last readings</span>
+          <span style="font-weight:700;color:var(--text-secondary)">${p.flowRate} mL/hr now</span>
+        </div>
+        ${sparkline(p.history.slice(-8), col)}
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="card-fluid-info">
+        <div class="card-fluid-dot"></div>
+        ${p.fluid}
+      </div>
+      <button class="card-view-btn" onclick="event.stopPropagation();openDetail('${p.id}')">
+        View Detail →
+      </button>
+    </div>
+  </div>`;
+}
+
+/* ── Render all beds ─────────────────────────────────────────────── */
+function renderBeds() {
+  const grid     = document.getElementById('bedsGrid');
+  const filtered = activeFilter === 'all' ? patients
+    : patients.filter(p => p.status === activeFilter);
+  document.getElementById('visibleCount').textContent =
+    filtered.length + ' bed' + (filtered.length !== 1 ? 's' : '');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = patients.length === 0
+      ? `<div class="empty-state" style="grid-column:1/-1">
+           <div class="empty-state-icon">📡</div>
+           <div class="empty-state-text">Waiting for device data from Firebase…<br>
+             Make sure your ESP32 is online and writing to the correct path.</div>
+         </div>`
+      : `<div class="empty-state" style="grid-column:1/-1">
+           <div class="empty-state-icon">🔍</div>
+           <div class="empty-state-text">No ${activeFilter} beds at this time.</div>
+         </div>`;
+    updateStats();
+    return;
+  }
+  grid.innerHTML = filtered.map(renderCard).join('');
+  updateStats();
+}
+
+function updateStats() {
+  const crit = patients.filter(p => p.status === 'critical').length;
+  const warn = patients.filter(p => p.status === 'warning').length;
+  const norm = patients.filter(p => p.status === 'normal').length;
+  document.getElementById('statTotal').textContent    = patients.length;
+  document.getElementById('statCritical').textContent = crit;
+  document.getElementById('statWarning').textContent  = warn;
+  document.getElementById('statNormal').textContent   = norm;
+  document.getElementById('alertCountBadge').textContent = crit + warn;
+  document.getElementById('notifBadge').textContent = crit;
+  document.getElementById('notifBadge').style.display = crit === 0 ? 'none' : 'flex';
+}
+
+/* ── Alerts panel ────────────────────────────────────────────────── */
+function renderAlerts() {
+  const list = document.getElementById('alertsList');
+  if (alertFeed.length === 0) {
+    list.innerHTML = `<div class="no-alerts">
+      <div class="no-alerts-icon">✅</div>
+      <div class="no-alerts-text">No active alerts.<br>All IV lines nominal.</div>
+    </div>`;
+    return;
+  }
+  list.innerHTML = alertFeed.map((a, i) => `
+    <div class="alert-item alert-item-${a.type}" id="alert-${i}">
+      <div class="alert-item-head">
+        <span class="alert-item-type"
+          style="color:${a.type==='critical'?'var(--red)':a.type==='warning'?'var(--amber)':'var(--blue)'}">
+          ${a.type.toUpperCase()}
+        </span>
+        <span class="alert-item-time">${a.time}</span>
+      </div>
+      <div class="alert-item-msg"><strong>${a.bed}</strong> — ${a.msg}</div>
+      <button class="alert-ack-btn" onclick="ackAlert(${i})">Acknowledge ✓</button>
+    </div>`).join('');
+}
+
+function ackAlert(i)        { alertFeed.splice(i, 1); renderAlerts(); updateStats(); }
+function clearAllAlerts()   { alertFeed = []; renderAlerts(); updateStats(); }
+
+function pushAlert(type, bed, msg) {
+  const now = new Date();
+  alertFeed.unshift({
+    type, bed, msg,
+    time: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+  });
+  if (alertFeed.length > 20) alertFeed.pop();
+  renderAlerts();
+  showToast(type, bed, msg);
+  updateStats();
+}
+
+/* ── Toast ───────────────────────────────────────────────────────── */
+function showToast(type, title, msg) {
+  const icons = { critical:'🚨', warning:'⚠️', info:'ℹ️' };
+  const el    = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `
+    <div class="toast-icon">${icons[type] || 'ℹ️'}</div>
+    <div>
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <button class="toast-dismiss" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'all .3s ease';
+    el.style.opacity    = '0';
+    el.style.transform  = 'translateX(20px)';
+    setTimeout(() => el.remove(), 300);
+  }, 5000);
+}
+
+/* ── Detail panel ────────────────────────────────────────────────── */
+function openDetail(pid) {
+  const p = patients.find(x => x.id === pid);
+  if (!p) return;
+  selectedPatientId = pid;
+  const pc  = pct(p);
+  const col = statusColor(p.status);
+
+  document.getElementById('detailBedNum').textContent      = p.bed;
+  document.getElementById('detailPatientName').textContent = p.name;
+  document.getElementById('detailBadge').innerHTML =
+    `<div class="status-badge ${statusClass(p.status)}">
+       <div class="badge-dot"></div>${p.status.toUpperCase()}
+     </div>`;
+
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-section">
+      <div class="detail-section-title">IV Status</div>
+      <div class="detail-iv-row">
+        <div class="detail-iv-bag">
+          <div class="detail-iv-visual">
+            <div class="detail-iv-fill ${fillClass(p.status)}" style="height:${pc}%"></div>
+          </div>
+          <div class="detail-iv-pct">${pc}%</div>
+          <div style="font-size:10px;color:var(--text-muted)">remaining</div>
+        </div>
+        <div class="detail-iv-stats">
+          <div class="div-stat">
+            <div class="div-stat-label">mL Left</div>
+            <div class="div-stat-val" style="color:${col}">${p.mlLeft}</div>
+            <div class="div-stat-sub">of ${p.prescribed} mL</div>
+          </div>
+          <div class="div-stat">
+            <div class="div-stat-label">ETA Empty</div>
+            <div class="div-stat-val" style="color:${col}">${etaLabel(p.eta)}</div>
+            <div class="div-stat-sub">at current rate</div>
+          </div>
+          <div class="div-stat">
+            <div class="div-stat-label">Flow Rate</div>
+            <div class="div-stat-val" style="color:var(--blue)">${p.flowRate}</div>
+            <div class="div-stat-sub">mL/hr (live)</div>
+          </div>
+          <div class="div-stat">
+            <div class="div-stat-label">Fluid Type</div>
+            <div class="div-stat-val" style="font-size:11px;letter-spacing:0;font-weight:700">${p.fluid}</div>
+            <div class="div-stat-sub">prescribed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Flow Rate History</div>
+      <div class="flow-chart-wrap">
+        <div class="flow-chart-head">
+          <span class="flow-chart-title">mL/hr — recent readings</span>
+          <span class="flow-chart-range">Firebase · Live</span>
+        </div>
+        ${largeSparkline(p.history, col)}
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--text-muted)">
+          <span>Oldest</span><span>Latest</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Patient Details</div>
+      <div class="device-info-grid">
+        <div class="di-item"><div class="di-label">Patient ID</div><div class="di-val">${p.id}</div></div>
+        <div class="di-item"><div class="di-label">Age</div><div class="di-val">${p.age} years</div></div>
+        <div class="di-item"><div class="di-label">Ward</div><div class="di-val">${p.ward}</div></div>
+        <div class="di-item"><div class="di-label">Admitted</div><div class="di-val">${p.admitted}</div></div>
+      </div>
+    </div>
+
+    ${p.alerts.length > 0 ? `
+    <div class="detail-section">
+      <div class="detail-section-title">Alert History</div>
+      <div>${p.alerts.slice(-5).reverse().map((a, i) => `
+        <div class="alert-history-item">
+          <div class="ah-dot" style="background:${i===0&&p.status==='critical'?'var(--red)':'var(--amber)'}"></div>
+          <div class="ah-time">${i === 0 ? 'Latest' : 'Earlier'}</div>
+          <div class="ah-msg">${a}</div>
+        </div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="detail-section">
+      <div class="detail-section-title">Device — ${p.device.id}</div>
+      <div class="device-info-grid">
+        <div class="di-item"><div class="di-label">Device ID</div><div class="di-val">${p.device.id}</div></div>
+        <div class="di-item">
+          <div class="di-label">Battery</div>
+          <div class="di-val" style="color:${p.device.battery!=='N/A'&&parseInt(p.device.battery)<30?'var(--red)':'var(--green)'}">${p.device.battery}</div>
+        </div>
+        <div class="di-item">
+          <div class="di-label">Signal</div>
+          <div class="di-val" style="color:${p.device.signal==='Strong'?'var(--green)':p.device.signal==='Moderate'?'var(--amber)':'var(--text-muted)'}">${p.device.signal}</div>
+        </div>
+        <div class="di-item"><div class="di-label">Firmware</div><div class="di-val">${p.device.firmware}</div></div>
+        <div class="di-item" style="grid-column:span 2">
+          <div class="di-label">Last Firebase update</div>
+          <div class="di-val" style="font-size:12px">${new Date(p.lastSeen).toLocaleTimeString('en-IN')}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Nurse Notes</div>
+      <textarea class="notes-area" placeholder="Add notes for this patient…" id="notesArea">${p.notes}</textarea>
+      <button style="margin-top:10px;padding:8px 18px;background:var(--blue);color:white;border:none;
+        border-radius:8px;font-family:var(--ff-d);font-size:13px;font-weight:700;cursor:pointer"
+        onclick="saveNote('${p.id}')">Save Note</button>
+    </div>
+  `;
+
+  document.getElementById('detailOverlay').classList.add('open');
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function saveNote(pid) {
+  const p = patients.find(x => x.id === pid);
+  if (p) p.notes = document.getElementById('notesArea').value;
+  showToast('info', 'Note Saved', `Notes updated for ${p.name}`);
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').classList.remove('open');
+  document.getElementById('detailPanel').classList.remove('open');
+  selectedPatientId = null;
+}
+
+function largeSparkline(data, color) {
+  const W = 440, H = 80, pad = 4;
+  if (!data || data.length < 2) {
+    return `<svg viewBox="0 0 ${W} ${H}" style="height:100px">
+      <text x="50%" y="50%" text-anchor="middle" fill="var(--text-muted)" font-size="12">
+        Need ≥ 2 readings…
+      </text></svg>`;
+  }
+  const max = Math.max(...data) + 6, min = Math.max(0, Math.min(...data) - 6);
+  const range = max - min || 1;
+  const pts = data.map((v, i) => {
+    const x = pad + (i / (data.length - 1)) * (W - pad * 2);
+    const y = H - pad - ((v - min) / range) * (H - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const path     = `M${pts.join(' L')}`;
+  const fillPath = `M${pad},${H} L${pts.join(' L')} L${W - pad},${H} Z`;
+  return `<svg viewBox="0 0 ${W} ${H + 20}" preserveAspectRatio="none"
+               class="flow-chart-svg" style="height:100px">
+    <defs>
+      <linearGradient id="lfill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%"   stop-color="${color}" stop-opacity=".2"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${[0, 1, 2].map(i =>
+      `<line x1="${pad}" y1="${pad + i*(H-pad*2)/2}"
+             x2="${W-pad}" y2="${pad + i*(H-pad*2)/2}"
+             stroke="var(--border2)" stroke-width="1"/>`).join('')}
+    <path d="${fillPath}" fill="url(#lfill)"/>
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map((pt, i) => (i === 0 || i === pts.length - 1)
+      ? `<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}"
+           r="${i === pts.length-1 ? 4 : 2.5}" fill="${color}"
+           stroke="white" stroke-width="1.5"/>`
+      : '').join('')}
+  </svg>`;
+}
+
+/* ── Filter ──────────────────────────────────────────────────────── */
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderBeds();
+}
+
+/* ── Refresh toggle ──────────────────────────────────────────────── */
+function toggleRefresh() {
+  isLive = !isLive;
+  const btn = document.getElementById('refreshBtn');
+  btn.textContent = isLive ? '▶' : '⏸';
+  btn.title       = isLive ? 'Pause live updates' : 'Resume live updates';
+  document.querySelector('.live-pill').style.opacity = isLive ? '1' : '.4';
+}
+
+/* ── Page nav stub ───────────────────────────────────────────────── */
+function setPage(page) {
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (page !== 'dashboard') {
+    showToast('info',
+      page.charAt(0).toUpperCase() + page.slice(1) + ' Page',
+      'This section is part of the Admin Panel.');
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+ *  BOOT
+ * ════════════════════════════════════════════════════════════════════ */
+renderBeds();    // Show empty/waiting state immediately
+renderAlerts();  // Empty alert panel
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+// Start Firebase — if config is placeholder, falls back to demo mode automatically
+initFirebase();
+</script>
+</body>
+</html>
